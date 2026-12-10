@@ -418,12 +418,11 @@ boat=function(S,x,y,z){grp('boat');const W='#ffffff',B='#bfe6ff',L=.56,
    S.sf.push(sf(.02,()=>SL(R(),R()),'#ffe9a8'));S.cv.push(poly([[mx,my+mh,z],[mx-.07,my+mh-.02,z+.02],[mx,my+mh-.045,z]],'#ff5a4a'))};
 sun=function(S,o){grp('sun');const{x,y,z,r,c}=o,cut=o.cut,ok=p=>cut==null||p[1]>=cut,fc=o.fc||gr(c,'#ffe9a8',y-r,y+r),
    cir=(f,w)=>{const pts=[];for(let i=0;i<=48;i++){const p=f(i/48*TAU);if(ok(p))pts.push(p)}if(pts.length>2)S.cv.push(poly(pts,c,w))};
-   cir(a=>[x+r*Math.cos(a),y+r*Math.sin(a),z],1.2);if(!o.stripes&&cut==null)S.sf.push(sf(Math.max(.08,Math.PI*r*r*.6),()=>{const v=R()*2-1,a=R()*TAU,q=Math.sqrt(1-v*v),k=r*(1.25+.55*R()*R());return[x+k*q*Math.cos(a),y+k*v,z+k*q*Math.sin(a)]},c));
-   S.sf.push(sf(Math.max(.25,Math.PI*r*r*2),()=>{let p;do{const v=R()*2-1,a=R()*TAU,q=Math.sqrt(1-v*v);p=[x+r*q*Math.cos(a),y+r*v,z+r*q*Math.sin(a)]}while(!ok(p));return p},fc))};
+   if(!o.stripes&&cut==null)S.sf.push(sf(Math.max(.08,Math.PI*r*r*.6),()=>{const v=R()*2-1,a=R()*TAU,q=Math.sqrt(1-v*v),k=r*(1.25+.55*R()*R());return[x+k*q*Math.cos(a),y+k*v,z+k*q*Math.sin(a)]},c));
+   S.sf.push(sf(Math.max(.35,Math.PI*r*r*3),()=>{let p;do{const v=R()*2-1,a=R()*TAU,q=Math.sqrt(1-v*v);p=[x+r*q*Math.cos(a),y+r*v,z+r*q*Math.sin(a)]}while(!ok(p));return p},fc))};
 moon=function(S,x,y){grp('moon');const c='#ffe066',r=.24,z=-.6,d0=.45*r,r2=.8*r,
    bz=(px,py)=>z+.5*Math.sqrt(Math.max(0,r*r-px*px-py*py)),O=a=>[x+r*Math.cos(a),y+r*Math.sin(a),z],I=a=>{const px=d0+r2*Math.cos(a),py=r2*Math.sin(a);return[x+px,y+py,bz(px,py)]};
-   S.cv.push(pc(t=>O(lerp(.896,TAU-.896,t)),c,40,1.2),pc(t=>I(lerp(1.35,TAU-1.35,t)),c,36,1));
-   S.sf.push(sf(.08,()=>{let px,py;do{px=(R()*2-1)*r;py=(R()*2-1)*r}while(px*px+py*py>r*r||(px-d0)**2+py*py<r2*r2);return[x+px,y+py,bz(px,py)]},()=>R()<.5?c:'#fff6c8'))};
+   S.sf.push(sf(.3,()=>{let px,py;do{px=(R()*2-1)*r;py=(R()*2-1)*r}while(px*px+py*py>r*r||(px-d0)**2+py*py<r2*r2);return[x+px,y+py,bz(px,py)]},()=>R()<.5?c:'#fff6c8'))};
 birds=function(S,list){list.forEach(([x,y,s],i)=>{grp('bird'+i);const z=-.5;S.cv.push(pc(t=>{const u=t*2-1,a=Math.abs(u);return[x+u*.09*s,y+.05*s*Math.sin(Math.PI*Math.min(1,a*1.15))*(1-.35*a),z+.05*s-.11*s*a*a]},'#ffffff',16,1.6),
      ln([x,y-.004*s,z+.07*s],[x,y-.01*s,z-.03*s],'#ffffff',1))})};
 /* --- 기존 장면 고치기 --- */
