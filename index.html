@@ -346,9 +346,14 @@ function octo(S,x,y,z){const c='#d79bff',d='#8f5ad8',l='#f3dcff';M.oct={x,y,z};g
 function gull(S,x,y,z){const w='#ffffff',g2='#bfe6ff',tipc='#7fb8ff';M.gull={x,y,z};
   grp('g_body');ell(S,x,y,z,.15,.14,.5,w,gr(g2,w,y-.14,y+.14));ell(S,x,y+.1,z+.52,.1,.1,.11,w,w);
   S.cv.push(ln([x,y+.08,z+.62],[x,y+.04,z+.78],'#ffd36b',2));S.sf.push(sf(.05,()=>{const u=R(),v=R()-.5;return[x+v*.3*u,y+.02,z-.48-.3*u]},g2));
-  for(const k of[-1,1]){grp('g_w'+(k>0?'R':'L'));const P=(u,v)=>[x+k*(.13+1.6*u),y+.3*Math.sin(u*Math.PI*.85)-.1*u,z+.1-.2*u+(v-.5)*.5*(1-.7*u)];
-    S.cv.push(pc(u=>P(u,1),w,40,1.2),pc(u=>P(u,0),g2,40,.8));for(let i=1;i<5;i++)S.cv.push(pc(v=>P(i/5,v),g2,8,.5));
-    S.sf.push(sf(1.3,()=>P(R(),R()),p=>Math.abs(p[0]-x)>1.45?tipc:(R()<.5?w:g2)))}}
+  for(const k of[-1,1]){grp('g_w'+(k>0?'R':'L'));
+    /* 부드럽게 휜 날개: 어깨에서 솟았다가 끝으로 갈수록 처지고 뒤로 젖혀지며, 뒷전은 깃 모양으로 물결친다 */
+    const ch=u=>.56*Math.pow(Math.max(0,1-u*u),.55)+.05*(1-u),yw=u=>.34*Math.sin(Math.PI*Math.pow(u,.8))*(1-.25*u)-.06*u,zl=u=>z+.3-.5*u*u,
+      P=(u,v)=>{const c=ch(u),sc=v>.8?.04*Math.abs(Math.sin(u*Math.PI*11))*(v-.8)/.2:0;return[x+k*(.12+1.62*u),y+yw(u)+.05*c*Math.sin(Math.PI*v),zl(u)-v*c-sc]};
+    S.cv.push(pc(u=>P(u*.995,0),w,60,1.4),pc(u=>P(u*.995,1),g2,60,.8));
+    for(let i=1;i<9;i++){const u0=i/9;S.cv.push(pc(v=>P(Math.min(.995,u0+.07*v*v),v),g2,14,.35))}
+    for(let i=0;i<5;i++){const u0=.8+i*.045;S.cv.push(pc(t=>{const p=P(Math.min(.995,u0),.35+.5*t);return[p[0]+k*.1*t*(1+i*.25),p[1]-.02*t,p[2]-.1*t]},tipc,10,.8))}
+    S.sf.push(sf(1.5,()=>P(Math.pow(R(),.85)*.995,R()),p=>Math.abs(p[0]-x)>1.4?tipc:(R()<.55?w:g2)))}}
 SCENES.splice(7,0,{n:'갈매기를 타고',len:13,
   b:S=>{stars(S,16);sea(S);sun(S,{x:1.55,y:.42,z:-.6,r:.2,c:'#ff9a5a'});gull(S,0,1.05,0);hcrab(S,0,1.3,-.05,.42)},
   beats:[[0,'숲을 나서자, 커다란 갈매기가 바다 쪽에서 날아옵니다'],[4.5,'꼬마 꽃게를 등에 태우고 크게 날갯짓하며'],[8,'노을이 물드는 꽃지 해변으로 함께 날아갑니다']],
@@ -565,7 +570,7 @@ const sim=dt=>{dt=Math.min(dt,.1);if(playing)T+=dt;let r=T-t0;if(r>XL[idx]+DARK)
   for(let j=0;j<N;j++){const u=Math.min(1,Math.max(0,(r-dl[j])/DUR)),e=u*u*(3-2*u),i3=j*3,q=j*7;tp[0]=to[i3];tp[1]=to[i3+1];tp[2]=to[i3+2];o[0]=tp[0];o[1]=tp[1];o[2]=tp[2];o[3]=1;const gn=names[gi[j]];
     if(gn==='star')o[3]=.55+.45*Math.sin(j*1.7+t*2);else{if(gn==='sea'){o[1]+=.03*Math.sin(tp[0]*5-t*2.2+tp[2]*3);o[3]=.75+.25*Math.sin(tp[0]*9-t*3)}else if(gn.startsWith('bird')){const bc=C[gn],bi=+gn.slice(4);o[1]+=.04*Math.sin(t*8+bi*1.3)*Math.min(1,Math.abs(tp[0]-bc[0])/.07);o[0]+=.12*Math.sin(t*.35+bi)}sc.an(gn,tp,ta,C,o,j)}
     const x=lerp(from[i3],o[0],e),y=lerp(from[i3+1],o[1],e)+Math.sin(Math.PI*e)*.18,z=lerp(from[i3+2],o[2],e);cur[i3]=x;cur[i3+1]=y;cur[i3+2]=z;
-    let al=Math.min(1,Math.max(0,lerp(1,o[3],e)*B));if(hold>0&&hold<1){const dx=x-xs;if(dx*dx<.07)al*=.5+.5*Math.sin(j*2.4+t*9)}
+    let al=Math.min(1,Math.max(0,lerp(1,o[3],e)*B));if(gn!=='sun')al*=.4+.6*ss(-1.15,.4,z);if(hold>0&&hold<1){const dx=x-xs;if(dx*dx<.07)al*=.5+.5*Math.sin(j*2.4+t*9)}
     const cs=e>.5?cNew:cOld;buf[q]=x;buf[q+1]=y;buf[q+2]=z;buf[q+3]=cs[i3];buf[q+4]=cs[i3+1];buf[q+5]=cs[i3+2];buf[q+6]=al}
   gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,buf);
   if(playing&&r>=DARK)while(narK<narAt[idx].length&&tau>=narAt[idx][narK]){playNar(idx,narK);narK++}music();
