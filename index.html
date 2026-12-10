@@ -12,15 +12,23 @@ html,body{margin:0;height:100%;background:linear-gradient(#050a1c,#0b1840);color
 #cam{object-fit:cover;display:none}
 #dim{background:#030614;opacity:.55;pointer-events:none}
 #gl{display:block;touch-action:none}
-#cap{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 132px);text-align:center;pointer-events:none;transition:opacity .4s}
-#cap .in{transition:opacity .4s;display:inline-block;max-width:560px;background:rgba(5,10,28,.6);border-radius:14px;padding:8px 14px}
-#capt{color:#ffd98a;font-size:13px;font-weight:600;margin-bottom:2px}
-#capx{font-size:17px;font-weight:700;line-height:1.4;word-break:keep-all}
-#bar{position:fixed;left:0;right:0;bottom:0;padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);background:rgba(8,14,32,.72);display:grid;grid-template-columns:repeat(4,1fr);gap:6px;transition:opacity .3s}
-#tm{grid-column:1/-1;text-align:center;font-variant-numeric:tabular-nums;font-size:15px;font-weight:600;color:#ffd98a;line-height:1.2}
-#bar button{font:inherit;font-size:14px;min-height:46px;border-radius:12px;border:1px solid rgba(160,185,255,.28);background:rgba(255,255,255,.07);color:#e8eefc;padding:4px 2px}
+#cap{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 58px);text-align:center;pointer-events:none;transition:opacity .4s,bottom .25s}
+.more #cap{bottom:calc(env(safe-area-inset-bottom) + 150px)}
+.nocap #cap{display:none}
+#cap .in{transition:opacity .4s;display:inline-block;max-width:560px;background:rgba(5,10,28,.5);border-radius:12px;padding:5px 12px}
+#capt{color:#ffd98a;font-size:11px;font-weight:600}
+#capx{font-size:15px;font-weight:600;line-height:1.35;word-break:keep-all}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:5px 8px calc(env(safe-area-inset-bottom) + 5px);background:rgba(8,14,32,.6);transition:opacity .3s}
+#row{display:flex;align-items:center;gap:5px}
+#opts{display:none;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:5px}
+.more #opts{display:grid}
+#tm{flex:1;text-align:center;font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;color:#ffd98a;white-space:nowrap}
+#bar button{font:inherit;font-size:14px;min-height:40px;min-width:44px;border-radius:10px;border:1px solid rgba(160,185,255,.28);background:rgba(255,255,255,.07);color:#e8eefc;padding:2px 10px}
+#opts button{font-size:13px;padding:2px}
 #bar button[aria-pressed=true]{background:rgba(255,217,138,.2);border-color:rgba(255,217,138,.65);color:#ffe7b0}
 .hide #bar,.hide #cap{opacity:0;pointer-events:none}
+#show{display:none;position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);font:inherit;font-size:13px;min-width:44px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid rgba(160,185,255,.3);background:rgba(8,14,32,.45);color:#c9d3ee}
+.hide #show{display:block}
 #start{position:fixed;inset:0;background:rgba(4,8,22,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;z-index:5}
 #start h1{font-size:26px;margin:0 0 6px}
 #start p{margin:4px 0;color:#aab6d8;font-size:15px;line-height:1.55;max-width:420px;word-break:keep-all}
@@ -35,16 +43,24 @@ html,body{margin:0;height:100%;background:linear-gradient(#050a1c,#0b1840);color
 <div id="msg"></div>
 <div id="cap"><div class="in" id="capin"><div id="capt"></div><div id="capx"></div></div></div>
 <div id="bar">
-  <div id="tm" role="timer" aria-label="재생 시간">0:00 / 0:00</div>
-  <button id="prev" type="button">◀ 이전</button>
-  <button id="play" type="button" aria-pressed="true">멈춤</button>
-  <button id="next" type="button">다음 ▶</button>
-  <button id="center" type="button">정면 맞추기</button>
-  <button id="size" type="button">한눈에 보기</button>
-  <button id="bg" type="button">배경 보통</button>
-  <button id="narb" type="button" aria-pressed="true">내레이션</button>
-  <button id="bgmb" type="button" aria-pressed="true">음악</button>
+  <div id="row">
+    <button id="prev" type="button" aria-label="이전 장면">◀</button>
+    <button id="play" type="button" aria-pressed="true">멈춤</button>
+    <button id="next" type="button" aria-label="다음 장면">▶</button>
+    <div id="tm" role="timer" aria-label="재생 시간">0:00 / 0:00</div>
+    <button id="more" type="button" aria-pressed="false" aria-expanded="false">설정</button>
+    <button id="hideb" type="button">숨기기</button>
+  </div>
+  <div id="opts">
+    <button id="center" type="button">정면 맞추기</button>
+    <button id="size" type="button">한눈에 보기</button>
+    <button id="bg" type="button">배경 보통</button>
+    <button id="capb" type="button" aria-pressed="true">설명 글</button>
+    <button id="narb" type="button" aria-pressed="true">내레이션</button>
+    <button id="bgmb" type="button" aria-pressed="true">음악</button>
+  </div>
 </div>
+<button id="show" type="button">메뉴</button>
 <div id="start">
   <h1>꼬마 꽃게의 태안 하루</h1>
   <p>드론 1만 대의 불빛이 하늘에 그리는 약 7분의 이야기</p>
@@ -653,6 +669,9 @@ const frame=now=>{raf=requestAnimationFrame(frame);const dt=last?(now-last)/1000
 
 const setPlay=x=>{playing=x;$('play').textContent=x?'멈춤':'재생';$('play').setAttribute('aria-pressed',x?'true':'false');if(AU.ctx){if(x)AU.ctx.resume();else AU.ctx.suspend()}};
 $('play').addEventListener('click',()=>setPlay(!playing));$('prev').addEventListener('click',()=>{setPlay(true);goScene(idx-1)});$('next').addEventListener('click',()=>{setPlay(true);goScene(idx+1)});
+$('more').addEventListener('click',()=>{const on=document.body.classList.toggle('more');$('more').setAttribute('aria-pressed',on?'true':'false');$('more').setAttribute('aria-expanded',on?'true':'false')});
+$('hideb').addEventListener('click',()=>document.body.classList.add('hide'));$('show').addEventListener('click',()=>document.body.classList.remove('hide'));
+$('capb').addEventListener('click',()=>{const off=document.body.classList.toggle('nocap');$('capb').setAttribute('aria-pressed',off?'false':'true')});
 $('center').addEventListener('click',()=>{if(ori)h0=heading();else{dragYaw=0;dragPit=.42}});
 $('size').addEventListener('click',()=>{mode=(mode+1)%MODES.length;$('size').textContent=MODES[mode].n});
 $('bg').addEventListener('click',()=>{bgI=(bgI+1)%BGS.length;$('bg').textContent='배경 '+BGS[bgI][0];$('dim').style.opacity=BGS[bgI][1]});
