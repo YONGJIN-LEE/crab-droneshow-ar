@@ -400,6 +400,32 @@ function cube(S,id,x,y,z,a){M['cu'+id]=[x,y,z];grp('cu'+id);const h=a/2,c1=Math.
    for(let ax=0;ax<3;ax++)for(const sg of[-1,1]){const P=(u,v)=>{const q=[0,0,0];q[ax]=sg*h;q[(ax+1)%3]=u*h;q[(ax+2)%3]=v*h;return T(q)};
      S.cv.push(poly([P(-1,-1),P(1,-1),P(1,1),P(-1,1),P(-1,-1)],W,1.3),poly([P(-.55,-.55),P(.55,-.55),P(.55,.55),P(-.55,.55),P(-.55,-.55)],I,.7),poly([P(-.22,-.22),P(.22,-.22),P(.22,.22),P(-.22,.22),P(-.22,-.22)],I,.5));
      S.sf.push(sf(a*a*.9,()=>P(R()*2-1,R()*2-1),()=>R()<.35?W:R()<.6?I:'#8fd8ff'))}}
+/* --- 평면이던 물체를 입체 구조로: 배, 해, 달, 새 --- */
+boat=function(S,x,y,z){grp('boat');const W='#ffffff',B='#bfe6ff',L=.56,
+   bm=u=>.095*Math.pow(Math.sin(Math.PI*Math.pow(u,.62)),.8)*(u>.93?(1-u)/.07:1)+.012*(1-u),dp=u=>.075*(.55+.45*Math.sin(Math.PI*Math.pow(u,.7))),
+   H=(u,v)=>{const a=Math.abs(v);return[x-L/2+L*u,y+.06+.06*u*u-dp(u)*(1-Math.pow(a,2.4)),z+v*bm(u)*(.35+.65*a)]};
+   S.cv.push(pc(u=>H(u,1),W,40,1.3),pc(u=>H(u,-1),W,40,1.3),pc(u=>H(u,0),B,40,1),pc(v=>H(0,v*2-1),W,14,1.2));
+   for(let i=1;i<8;i++)S.cv.push(pc(v=>H(i/8,v*2-1),B,14,.8));for(const k of[-.55,.55])S.cv.push(pc(u=>H(u,k),B,30,.5));
+   S.sf.push(sf(.03,()=>H(R(),R()*2-1),()=>R()<.5?W:B));
+   /* 선실: 상자 뼈대 */
+   {const x0=x-.2,x1=x-.06,y0=y+.07,y1=y+.15,z0=z-.045,z1=z+.045,C=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];C.forEach((c,i)=>{const d=C[(i+1)%4];S.cv.push(ln([c[0],y0,c[1]],[d[0],y0,d[1]],'#ffd36b'),ln([c[0],y1,c[1]],[d[0],y1,d[1]],'#ffd36b'),ln([c[0],y0,c[1]],[c[0],y1,c[1]],'#ffd36b'))})}
+   /* 돛대와 바람에 부푼 돛 */
+   const mx=x+.04,my=y+.08,mh=.4,SL=(s,t)=>[mx+.02+.2*s*(1-t),my+.05+(mh-.07)*t,z+.07*Math.sin(Math.PI*s)*Math.sin(Math.PI*(.15+.8*t))];
+   S.cv.push(ln([mx,my,z],[mx,my+mh,z],W,1.5),pc(t=>SL(0,t),'#ffd36b',16),pc(t=>SL(1,t),'#ffd36b',16),pc(s=>SL(s,0),'#ffd36b',12));
+   for(let i=1;i<4;i++)S.cv.push(pc(s=>SL(s,i/4),'#ffe9a8',10,.7));for(let i=1;i<3;i++)S.cv.push(pc(t=>SL(i/3,t),'#ffe9a8',12,.5));
+   S.sf.push(sf(.02,()=>SL(R(),R()),'#ffe9a8'));S.cv.push(poly([[mx,my+mh,z],[mx-.07,my+mh-.02,z+.02],[mx,my+mh-.045,z]],'#ff5a4a'))};
+sun=function(S,o){grp('sun');const{x,y,z,r,c}=o,cut=o.cut,ok=p=>cut==null||p[1]>=cut,fc=o.fc||gr(c,'#ffe9a8',y-r,y+r),
+   cir=(f,w)=>{const pts=[];for(let i=0;i<=48;i++){const p=f(i/48*TAU);if(ok(p))pts.push(p)}if(pts.length>2)S.cv.push(poly(pts,c,w))};
+   cir(a=>[x+r*Math.cos(a),y+r*Math.sin(a),z],1.2);cir(a=>[x,y+r*Math.sin(a),z+r*Math.cos(a)],.9);cir(a=>[x+r*Math.cos(a),y,z+r*Math.sin(a)],.9);
+   for(const f of[-.55,.55]){const q=Math.sqrt(1-f*f);cir(a=>[x+r*q*Math.cos(a),y+r*f,z+r*q*Math.sin(a)],.6)}
+   if(!o.stripes&&cut==null){for(let i=0;i<10;i++){const a=i/10*TAU;S.cv.push(ln([x+1.3*r*Math.cos(a),y+1.3*r*Math.sin(a),z],[x+1.65*r*Math.cos(a),y+1.65*r*Math.sin(a),z],c,.8))}
+     for(let i=0;i<6;i++){const a=i/6*TAU+.5;for(const k of[-1,1])S.cv.push(ln([x+.9*r*Math.cos(a),y+.9*r*Math.sin(a),z+k*.95*r],[x+1.15*r*Math.cos(a),y+1.15*r*Math.sin(a),z+k*1.2*r],c,.6))}}
+   S.sf.push(sf(Math.PI*r*r*.9,()=>{let p;do{const v=R()*2-1,a=R()*TAU,q=Math.sqrt(1-v*v);p=[x+r*q*Math.cos(a),y+r*v,z+r*q*Math.sin(a)]}while(!ok(p));return p},fc))};
+moon=function(S,x,y){grp('moon');const c='#ffe066',r=.14,z=-.6,P=(lon,lat)=>[x-r*Math.cos(lat)*Math.cos(lon),y+r*Math.sin(lat),z+r*Math.cos(lat)*Math.sin(lon)+.0];
+   for(const lon of[-.85,-.42,0,.42,.85])S.cv.push(pc(t=>P(lon,lerp(-1.5,1.5,t)),c,24,lon?0.8:1.2));
+   S.sf.push(sf(.02,()=>P((R()*2-1)*.85,Math.asin(R()*2-1)),()=>R()<.5?c:'#fff6c8'))};
+birds=function(S,list){list.forEach(([x,y,s],i)=>{grp('bird'+i);const z=-.5;S.cv.push(pc(t=>{const u=t*2-1,a=Math.abs(u);return[x+u*.09*s,y+.05*s*Math.sin(Math.PI*Math.min(1,a*1.15))*(1-.35*a),z+.05*s-.11*s*a*a]},'#ffffff',16,1.6),
+     ln([x,y-.004*s,z+.07*s],[x,y-.01*s,z-.03*s],'#ffffff',1))})};
 /* --- 기존 장면 고치기 --- */
 {const s=SN('새벽 등대');
  s.b=S=>{stars(S,30);sea(S);lighthouse(S,-.75,-.1);moon(S,1.5,1.72);boat(S,1.25,.1,.3);
@@ -415,7 +441,7 @@ function cube(S,id,x,y,z,a){M['cu'+id]=[x,y,z];grp('cu'+id);const h=a/2,c1=Math.
  wrapAn(s,(g,p,t,C,o,j)=>{if(g==='sq'){const u=fr(t*.5+hs(Math.round(p[0]*10),3.1))*2.2,v=(p[1]-.2)/.28;o[3]=v<u&&v>u-.35?1:0}
    else if(g==='crab'||g.startsWith('leg')||g.startsWith('arm')||g.startsWith('pinch'))o[1]+=.015*Math.abs(Math.sin(t*6+p[0]*3))})}
 {const s=SN('만리포 파도타기');
- s.b=S=>{stars(S,18);sea(S);wave(S);grp('wash');S.sf.push(sf(.8,()=>[.6+R()*.85,.05+R()*.06,-.35+R()*.75],()=>R()<.7?'#ffffff':'#bfe6ff'));hcrab(S,1.42,1.07,.15,.5);grp('c_board');S.cv.push(ln([1.14,.95,.15],[1.72,1,.15],'#ffd36b',1.5));S.sf.push(sf(.05,()=>{const u=R();return[1.14+.58*u,.95+.05*u+(R()-.5)*.03,.15+(R()-.5)*.12]},'#ffd36b'));
+ s.b=S=>{stars(S,18);sea(S);wave(S);grp('wash');S.sf.push(sf(.8,()=>[.6+R()*.85,.05+R()*.06,-.35+R()*.75],()=>R()<.7?'#ffffff':'#bfe6ff'));hcrab(S,1.42,1.07,.15,.5);grp('c_board');{const BD=(u,v)=>{const w=.085*Math.pow(Math.sin(Math.PI*Math.pow(u,.8)),.6);return[1.12+.62*u,.945+.055*u+.03*u*u*u,.15+v*w]};S.cv.push(pc(u=>BD(u,1),'#ffd36b',24,1.3),pc(u=>BD(u,-1),'#ffd36b',24,1.3),pc(u=>BD(u,0),'#fff2b8',24,.7));for(let i=1;i<5;i++)S.cv.push(pc(v=>BD(i/5,v*2-1),'#fff2b8',8,.6));S.cv.push(poly([[1.2,.95,.15],[1.17,.88,.15],[1.26,.953,.15]],'#ffd36b'))}
    sun(S,{x:-1.55,y:1.62,z:-.5,r:.16,c:'#ffe9a8'});birds(S,[[1.55,1.78,1],[1.8,1.86,.8]])};
  s.an=(g,p,t,C,o,j)=>{if(g==='wave'||g==='foam'||g==='wash'){waveAn(g,p,t,o,j);W3(o)}
    else if(g==='sea'){const gw=.22+.78*ss(2.4,5.4,t);o[1]+=gw*(.02+.1*ss(-2.1,-.6,p[0])*ss(1.2,.2,p[0]))*(1+.3*Math.sin(p[0]*4-t*1.5))}
@@ -512,7 +538,7 @@ const sample=(S,n,share)=>{const out=S.fx.slice(0,n).map(p=>p.slice());const rem
     const s=sum[p[4]]||(sum[p[4]]=[0,0,0,0]);s[0]+=p[0];s[1]+=p[1];s[2]+=p[2];s[3]++});
   const C={};for(const k in sum){const s=sum[k];C[k]=[s[0]/s[3],s[1]/s[3],s[2]/s[3]]}
   return{pos,cl,gi,names,C}};
-const NS=[20000,10000,5000,1000],SH=[.12,.18,.3,1];
+const NS=[20000,10000,5000,1000],SH=[.3,.4,.5,1];
 const data=SCENES.map((sc,i)=>{G='base';M=sc.meta={};const S={cv:[],sf:[],fx:[]};seed=101+i*977;sc.b(S);{const TR={sea:.03,flat:.18,ground:.18,glit:.4,wash:.7};S.cv.forEach(c=>{if(TR[c.g])c.w*=TR[c.g]});S.sf.forEach(x=>{if(TR[x.g])x.A*=TR[x.g]})}return NS.map((n,k)=>{seed=555+i*977+k*31;return sample(S,n,SH[k])})});
 
 const NAR=[["태안 밤바다에 만 개의 불빛이 깨어납니다. 한 층, 또 한 층, 저마다의 색을 켜고 하늘로 날아오릅니다.","오늘 이 불빛들이 들려줄 이야기는, 작은 꽃게 한 마리의 아주 긴 하루입니다."],["아직 어두운 새벽, 작은 섬 위에서 등대가 밤새 바다를 지키고 있습니다.","등대 불빛이 바다를 한 바퀴씩 돌며, 밤새 일한 고깃배의 길을 비춰 줍니다.","드디어 수평선 너머로 해가 떠오릅니다. 저 해를 누구보다 궁금해하는 친구가 갯벌에 살고 있습니다."],["물이 빠지자, 반짝이는 갯벌이 끝없이 드러납니다. 그 한가운데로 꼬마 꽃게가 옆으로 옆으로 걸어 나옵니다.","꼬마 꽃게에게는 궁금한 것이 하나 있습니다. 아침에 떠오른 저 해는, 저녁이면 어디로 가는 걸까?","좋아, 오늘은 해를 따라가 보자! 꼬마 꽃게가 두 집게발을 번쩍 듭니다."],["해를 찾으려면 높은 곳에 올라야지. 꼬마 꽃게는 바람이 쌓아 올린 신두리 모래언덕을 오릅니다.","꼭대기에 서도 보이는 것은 끝없는 바다뿐입니다. 그때 모래 속에서 표범장지뱀이 고개를 내밉니다.","해는 저 바다를 건너 남쪽으로 가더라. 장지뱀이 꼬리로 바다를 가리킵니다."],["모래언덕을 내려와 바다로 나서자, 만리포의 물결이 꼬마 꽃게 앞을 막아섭니다.","물결은 점점 자라 하늘만큼 커다란 파도가 됩니다. 꼬마 꽃게는 뒷걸음질 치다가, 꾹 용기를 냅니다.","좋아, 파도를 타고 넘어가자! 꼬마 꽃게가 보드에 올라 파도 위를 신나게 달립니다."],["파도를 넘으니 바다가 잔잔해집니다. 힘이 빠진 꼬마 꽃게 곁으로 둥근 그림자가 다가옵니다.","웃는 얼굴의 작은 고래, 상괭이입니다. 세 마리가 차례로 물 위로 솟아오릅니다.","힘내, 같이 가자! 상괭이들이 꼬마 꽃게 곁에서 나란히 헤엄쳐 줍니다."],["물이 빠지자 바다 한가운데 반달 모양 돌담이 드러납니다. 옛사람들이 물고기를 잡던 독살입니다.","돌담 너머로 대하가 힘차게 뛰어오르며 말합니다. 해를 따라간다고? 그럼 꽃지 바다로 가 보렴!","작은 대하도 뒤따라 뛰어올라 길을 알려 줍니다. 고마워, 친구들!"],["이번에는 바다 밑에서 둥근 머리 하나가 쑥 떠오릅니다. 누구일까요?","주꾸미입니다. 뭍으로 간다고? 여덟 다리를 길게 뻗어 징검다리를 놓아 줍니다.","꼬마 꽃게는 다리에서 다리로 폴짝폴짝, 춤추듯 바다를 건넙니다."],["바다를 건너 뭍에 오르니, 초록 줄기가 쑥쑥 자라는 들판이 펼쳐집니다.","가운데부터 튤립이 한 송이씩 피어나, 꼬마 꽃게 앞에 꽃길을 만들어 줍니다.","해가 꽃을 피우는구나. 꽃길을 걷는 동안 해는 머리 위까지 올라왔습니다."],["꽃밭 너머로 네모난 물밭이 거울처럼 반짝입니다. 바닷물을 햇볕에 말려 소금을 얻는 염전입니다.","뜨거운 햇살 아래 하얀 소금꽃이 피어나고, 소금 더미가 눈처럼 쌓입니다.","해는 소금도 만드는구나. 그런데 아이, 더워. 꼬마 꽃게의 걸음이 점점 느려집니다."],["한낮의 햇살이 뜨겁습니다. 지친 꼬마 꽃게는 갈매기들이 쉬는 소나무 숲으로 들어갑니다.","솔잎이 만든 시원한 그늘 아래서, 꼬마 꽃게는 그만 깜빡 잠이 듭니다.","눈을 떠 보니 해가 벌써 기울고 있습니다. 큰일이야, 이러다 늦겠어!"],["그때, 숲에서 쉬던 갈매기가 날개를 펴고 말합니다. 걱정 마, 내 등에 타렴!","꼬마 꽃게는 갈매기 등에 올라, 하늘 높이 날아오릅니다.","발아래로 태안의 바다가 펼쳐집니다. 둘은 지는 해를 쫓아 꽃지로 날아갑니다."],["마침내 꽃지 해변입니다. 할미바위와 할아비바위 곁으로 둥근 해가 내려옵니다.","해가 바다 속으로 천천히 잠깁니다. 아, 해는 바다에서 잠드는구나.","노을빛이 바다 가득 퍼집니다. 꼬마 꽃게는 오래오래 그 빛을 바라봅니다."],["밤이 찾아왔습니다. 새벽의 그 등대가 다시 불을 켜고, 꼬마 꽃게에게 집으로 가는 길을 비춰 줍니다.","꼬마 꽃게가 갯벌에 돌아오자, 오늘 만난 친구들이 하나둘 불빛으로 찾아오고 밤바다 위로 불꽃이 피어납니다.","꼬마 꽃게가 집게발을 흔들며 인사합니다. 함께해 줘서 고마워요. 내일도 태안의 해는 다시 떠오릅니다."]],NARD=[[7.87,5.08],[5.19,5.69,6.77],[7.8,7,5.1],[6.6,7.17,5.54],[5.73,7.68,6.08],[6.43,5.65,5.53],[7.04,6.97,4.98],[4.77,6.03,5.05],[5.48,5.41,5.31],[7.21,5.23,6.21],[6.39,5.34,5.05],[6.31,3.93,5.62],[5.44,5.3,5.45],[7.28,7.6,7.57]];
