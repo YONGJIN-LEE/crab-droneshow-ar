@@ -418,14 +418,13 @@ boat=function(S,x,y,z){grp('boat');const W='#ffffff',B='#bfe6ff',L=.56,
    S.sf.push(sf(.02,()=>SL(R(),R()),'#ffe9a8'));S.cv.push(poly([[mx,my+mh,z],[mx-.07,my+mh-.02,z+.02],[mx,my+mh-.045,z]],'#ff5a4a'))};
 sun=function(S,o){grp('sun');const{x,y,z,r,c}=o,cut=o.cut,ok=p=>cut==null||p[1]>=cut,fc=o.fc||gr(c,'#ffe9a8',y-r,y+r),
    cir=(f,w)=>{const pts=[];for(let i=0;i<=48;i++){const p=f(i/48*TAU);if(ok(p))pts.push(p)}if(pts.length>2)S.cv.push(poly(pts,c,w))};
-   cir(a=>[x+r*Math.cos(a),y+r*Math.sin(a),z],1.2);cir(a=>[x,y+r*Math.sin(a),z+r*Math.cos(a)],.9);cir(a=>[x+r*Math.cos(a),y,z+r*Math.sin(a)],.9);
-   for(const f of[-.55,.55]){const q=Math.sqrt(1-f*f);cir(a=>[x+r*q*Math.cos(a),y+r*f,z+r*q*Math.sin(a)],.6)}
+   cir(a=>[x+r*Math.cos(a),y+r*Math.sin(a),z],1.2);for(const k of[-1,1])cir(a=>[x+k*.707*r*Math.cos(a),y+r*Math.sin(a),z+.707*r*Math.cos(a)],.8);
    if(!o.stripes&&cut==null){for(let i=0;i<10;i++){const a=i/10*TAU;S.cv.push(ln([x+1.3*r*Math.cos(a),y+1.3*r*Math.sin(a),z],[x+1.65*r*Math.cos(a),y+1.65*r*Math.sin(a),z],c,.8))}
      for(let i=0;i<6;i++){const a=i/6*TAU+.5;for(const k of[-1,1])S.cv.push(ln([x+.9*r*Math.cos(a),y+.9*r*Math.sin(a),z+k*.95*r],[x+1.15*r*Math.cos(a),y+1.15*r*Math.sin(a),z+k*1.2*r],c,.6))}}
    S.sf.push(sf(Math.PI*r*r*.9,()=>{let p;do{const v=R()*2-1,a=R()*TAU,q=Math.sqrt(1-v*v);p=[x+r*q*Math.cos(a),y+r*v,z+r*q*Math.sin(a)]}while(!ok(p));return p},fc))};
 moon=function(S,x,y){grp('moon');const c='#ffe066',r=.24,z=-.6,P=(lon,lat)=>[x-r*Math.cos(lat)*Math.cos(lon),y+r*Math.sin(lat),z+r*Math.cos(lat)*Math.sin(lon)+.0];
    for(const lon of[-.85,-.42,0,.42,.85])S.cv.push(pc(t=>P(lon,lerp(-1.5,1.5,t)),c,24,lon?0.8:1.2));
-   S.cv.push(pc(t=>P(lerp(-.85,.85,t),0),c,16,.7),pc(t=>P(lerp(-.85,.85,t),.75),c,12,.5),pc(t=>P(lerp(-.85,.85,t),-.75),c,12,.5));S.sf.push(sf(.045,()=>P((R()*2-1)*.85,Math.asin(R()*2-1)),()=>R()<.5?c:'#fff6c8'))};
+   S.sf.push(sf(.045,()=>P((R()*2-1)*.85,Math.asin(R()*2-1)),()=>R()<.5?c:'#fff6c8'))};
 birds=function(S,list){list.forEach(([x,y,s],i)=>{grp('bird'+i);const z=-.5;S.cv.push(pc(t=>{const u=t*2-1,a=Math.abs(u);return[x+u*.09*s,y+.05*s*Math.sin(Math.PI*Math.min(1,a*1.15))*(1-.35*a),z+.05*s-.11*s*a*a]},'#ffffff',16,1.6),
      ln([x,y-.004*s,z+.07*s],[x,y-.01*s,z-.03*s],'#ffffff',1))})};
 /* --- 기존 장면 고치기 --- */
@@ -490,17 +489,19 @@ birds=function(S,list){list.forEach(([x,y,s],i)=>{grp('bird'+i);const z=-.5;S.cv
    else if(g[0]==='o'&&g[1]==='_')o[3]=ss(5,6,t);else if(g[0]==='g'&&g[1]==='_'){o[3]=ss(6,7,t);o[1]+=.03*Math.sin(t*2)}})}
 
 /* --- 새 장면 --- */
+function dune(S,cx,w,h,d,cz,fc){const H=(u,v)=>{const r=Math.sqrt(u*u+v*v);if(r>=1)return 0;const b=Math.cos(Math.PI*r/2);return h*b*b*(1+.05*Math.sin(u*7+cx*3)*Math.cos(v*4))};
+  S.sf.push(sf(w*d*.8*(1+1.5*h/w),()=>{let u,v;do{u=R()*2-1;v=R()*2-1}while(u*u+v*v>1);return[cx+u*w/2,H(u,v),cz+v*d/2]},fc))}
 const DUNE={n:'신두리 모래언덕',len:13,
   b:S=>{stars(S,14);sea(S);const SA='#ffe9b8',FC=h=>gr('#c9a56a','#fff3d0',0,h),CT=[.3,.55,.8];
-   grp('dune0');hill(S,{cx:-1.1,w:2.4,h:.8,d:.7,cz:-.4,p:.8,bump:.05,c:SA,fc:FC(.8),cont:CT});
-   grp('dune1');hill(S,{cx:.55,w:2.8,h:1.15,d:.8,cz:-.05,p:.8,bump:.05,c:SA,fc:FC(1.15),cont:CT});
-   grp('dune2');hill(S,{cx:-.45,w:2.2,h:.45,d:.6,cz:.45,p:.8,bump:.05,c:SA,fc:FC(.45),cont:CT});
+   grp('dune0');dune(S,-1.1,2.4,.8,.7,-.4,FC(.8));
+   grp('dune1');dune(S,.55,2.8,1.15,.8,-.05,FC(1.15));
+   grp('dune2');dune(S,-.45,2.2,.45,.6,.45,FC(.45));
    grp('rose');S.sf.push(sf(.18,()=>[-1.5+R()*2.1,.03+R()*.09,.74+R()*.08],()=>R()<.75?'#ff4fa0':'#5be3a1'));
    hcrab(S,.55,1.25,-.05,.55);mini(S,()=>liz(S,0,0,0),-1.05,.8,-.4,1,1.8);M.lz={x:-1.05,y:.8,z:-.4};
    sun(S,{x:-1.9,y:1.42,z:-.6,r:.15,c:'#ffe9a8'})},
   beats:[[0,'꼬마 꽃게가 바람이 쌓아 올린 신두리 모래언덕을 오릅니다'],[5,'꼭대기에 서도 보이는 것은 끝없는 바다뿐'],[9,'표범장지뱀이 꼬리로 바다 건너 남쪽을 가리킵니다']],
   an:(g,p,t,C,o,j)=>{if(g[0]==='d'&&g[1]==='u'){const d=+g[4],T=d*.7+(p[0]+2.15)*.3,e=ss(T,T+2,t);o[1]=p[1]*e;o[0]=p[0]-(1-e)*.5;o[3]=(.35+.65*e)*(.8+.2*Math.sin(p[0]*14-t*2+p[1]*22))}
-   else if(g.startsWith('c_')){const k=ss(3.2,8.4,t),dx=-1.15*(1-k),dy=1.15*(Math.pow(1-Math.abs(dx)/1.4,.8)-1);crabAn(g,p,t,C,o,dx,dy,1-.85*ss(8.2,8.9,t),ss(11.6,12.4,t),ss(3,3.7,t))}
+   else if(g.startsWith('c_')){const k=ss(3.2,8.4,t),dx=-1.15*(1-k),dy=1.15*(Math.pow(Math.cos(Math.PI*Math.min(1,Math.abs(dx)/1.4)/2),2)-1);crabAn(g,p,t,C,o,dx,dy,1-.85*ss(8.2,8.9,t),ss(11.6,12.4,t),ss(3,3.7,t))}
    else if(g==='lz'){const m=M.lz,lx=p[0]-m.x,f=Math.max(0,(-lx-.05)/.45),w=ss(9.8,10.8,t);o[3]=ss(8.6,9.4,t);o[1]+=-.12*(1-ss(8.6,9.6,t))+w*f*f*.16;o[2]+=.05*f*Math.sin(t*4)}
    else if(g==='rose')o[3]=ss(1,3,t)*(.6+.4*Math.sin(j*1.3+t*2))}};
 const PORPS={n:'웃는 고래 상괭이',len:13,
@@ -527,6 +528,10 @@ const SALT={n:'염전의 소금꽃',len:13,
    else if(g.startsWith('c_')){const k=ss(1,11,t);crabAn(g,p,t,C,o,-2.2*(1-k),0,1-.75*ss(8.5,11,t),0,ss(.5,1.5,t))}}};
 {const L=['이륙','새벽 등대','갯벌의 꼬마 꽃게',DUNE,'만리포 파도타기',PORPS,'대하와 독살','주꾸미 징검다리','튤립 꽃밭',SALT,'안면송 숲','갈매기를 타고','꽃지 낙조','밤하늘 불꽃 인사'].map(x=>typeof x==='string'?SN(x):x);
  if(L.some(x=>!x))throw new Error('scene order');SCENES.splice(0,SCENES.length,...L)}
+
+/* 직선으로 보이는 선 없애기: 파도 결선, 등대 빛줄기 테두리, 주꾸미 머리의 수평 둘레선 */
+SCENES.forEach(sc=>{const b0=sc.b;sc.b=S=>{b0(S);S.cv=S.cv.filter(c=>{if(c.g==='wave'||c.g==='beam')return false;
+  if(c.g==='o_head'){const y0=c.at(0)[1];let flat=true;for(let i=1;i<8;i++)if(Math.abs(c.at(i/8)[1]-y0)>1e-4)flat=false;return !flat}return true})}});
 const sample=(S,n,share)=>{const out=S.fx.slice(0,n).map(p=>p.slice());const rem=n-out.length,ne=Math.round(rem*share),ns=rem-ne;
   const L=S.cv.reduce((s,c)=>s+c.len*c.w,0);
   const add=(p,src)=>{p.push(col(src.c,p),src.g);out.push(p)};
