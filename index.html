@@ -375,11 +375,20 @@ const xf=(S,c0,s0,F,k,b)=>{b=b||1;for(let i=c0;i<S.cv.length;i++){const c=S.cv[i
 const mini=(S,fn,x,y,z,k,b)=>{const c0=S.cv.length,s0=S.sf.length;fn();xf(S,c0,s0,p=>[x+p[0]*k,y+p[1]*k,z+p[2]*k],k,b)};
 const SN=n=>SCENES.find(s=>s.n===n),wrapAn=(sc,f)=>{const a=sc.an;sc.an=(g,p,t,C,o,j)=>{a(g,p,t,C,o,j);f(g,p,t,C,o,j)}};
 
-function porp(S,id,x,y,z,s){const c='#dfe8f5',fc=gr('#8fb0d8','#ffffff',y-.17*s,y+.17*s);M['sg'+id]={x,y,z,s};grp('sg'+id);
-  tube(S,t=>[x+(t-.5)*1.2*s,y+.1*s*Math.sin(t*Math.PI),z],t=>s*(t<.7?.028+.15*Math.pow(t/.7,.75):.178*Math.sqrt(Math.max(.03,1-Math.pow((t-.7)/.3,2)))),c,fc,{rings:5});
-  S.sf.push(sf(.09*s*s,()=>{const u=Math.sqrt(R());return[x-.58*s-.24*s*u,y+(R()-.5)*.52*s*u,z+(R()-.5)*.3*s*u]},'#ffffff'));S.cv.push(poly([[x-.82*s,y+.26*s,z],[x-.58*s,y,z],[x-.82*s,y-.26*s,z]],'#ffffff',1.5));
-  for(const k of[-1,1])S.cv.push(ln([x+.25*s,y-.06*s,z+k*.12*s],[x+.06*s,y-.28*s,z+k*.26*s],c,1.2));
-  S.cv.push(pc(t=>[x+(.4+.17*t)*s,y-.01*s-.04*s*Math.sin(Math.PI*t),z+.13*s],'#7fe9ff',10,2));ell(S,x+.46*s,y+.1*s,z+.12*s,.022*s,.025*s,.02*s,'#7fe9ff','#7fe9ff')}
+function porp(S,id,x,y,z,s){const c='#e6eefa',fc=gr('#ffffff','#a9c4e8',y-.1*s,y+.22*s),CY='#5fd0ff';M['sg'+id]={x,y,z,s};grp('sg'+id);
+  /* 상괭이: 주둥이 없이 둥근 머리, 볼록한 이마, 등지느러미 없는 매끈한 등, 가는 꼬리자루, 수평 꼬리지느러미 */
+  const cy=t=>y+.07*s*Math.sin(t*Math.PI)-.03*s*ss(.8,1,t),
+    rr=t=>s*(t<.62?.032+.17*Math.pow(t/.62,1.15):t<.88?.202-.03*(t-.62)/.26:.172*Math.sqrt(Math.max(.02,1-Math.pow((t-.88)/.12,2))));
+  tube(S,t=>[x+(t-.5)*1.2*s,cy(t),z],rr,c,fc,{rings:6,rz:.92});
+  S.sf.push(sf(.09*s*s,()=>{const a1=R()*TAU,v=R()*2-1,q=Math.sqrt(1-v*v);return[x+.45*s+.13*s*q*Math.cos(a1),cy(.87)+.07*s+.115*s*Math.abs(v),z+.13*s*q*Math.sin(a1)]},fc));
+  S.cv.push(pc(t=>{const u=.3+.4*t;return[x+(u-.5)*1.2*s,cy(u)+rr(u)+.012*s*Math.sin(t*Math.PI),z]},'#bcd6f5',24,.8));
+  for(const k of[-1,1]){const fx=x+.26*s,fy=cy(.72)-.1*s,fz=z+k*.13*s,F=(u,v)=>[fx-.26*s*u+(v-.5)*.11*s*Math.sin(Math.PI*u),fy-.2*s*u+.06*s*u*u,fz+k*.2*s*u];
+    S.cv.push(pc(u=>F(u,0),c,12,1),pc(u=>F(u,1),c,12,1));S.sf.push(sf(.03*s*s,()=>F(R(),R()),c));
+    S.cv.push(pc(t=>[x+(.36+.2*t)*s,cy(.9)-.07*s+.05*s*t*t-.015*s*Math.sin(Math.PI*t),z+k*.14*s*(1-.5*t*t)],CY,12,2));
+    ell(S,x+.38*s,cy(.86)+.03*s,z+k*.15*s,.02*s,.022*s,.015*s,CY,CY)}
+  const xt=x-.6*s,yt=cy(0),K=(u,v)=>[xt-.25*s*u+.08*s*u*(1-Math.abs(v)),yt+.035*s*Math.abs(v)*u,z+v*.36*s*Math.pow(u,.75)];
+  S.cv.push(pc(v=>K(1,v*2-1),'#ffffff',24,1.6),pc(u=>K(u,1),'#ffffff',10,1.2),pc(u=>K(u,-1),'#ffffff',10,1.2));
+  S.sf.push(sf(.1*s*s,()=>K(Math.sqrt(R()),R()*2-1),()=>R()<.6?'#ffffff':'#bcd6f5'))}
 function liz(S,x,y,z){const c='#c8ff7a';grp('lz');
   tube(S,t=>[x-.5+t,y+.05+.025*Math.sin(t*9),z+.05*Math.sin(t*7)],t=>t<.45?.016+.074*t/.45:.09*(1-.35*Math.pow((t-.45)/.55,2)),c,()=>R()<.3?'#ffffff':R()<.5?'#f0d060':c,{rings:4});
   ell(S,x+.55,y+.08,z,.1,.07,.075,c,c);for(const k of[-1,1]){ell(S,x+.56,y+.11,z+k*.04,.012,.012,.012,'#ffffff','#ffffff');
