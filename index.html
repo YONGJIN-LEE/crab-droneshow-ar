@@ -422,9 +422,10 @@ sun=function(S,o){grp('sun');const{x,y,z,r,c}=o,cut=o.cut,ok=p=>cut==null||p[1]>
    if(!o.stripes&&cut==null){for(let i=0;i<10;i++){const a=i/10*TAU;S.cv.push(ln([x+1.3*r*Math.cos(a),y+1.3*r*Math.sin(a),z],[x+1.65*r*Math.cos(a),y+1.65*r*Math.sin(a),z],c,.8))}
      for(let i=0;i<6;i++){const a=i/6*TAU+.5;for(const k of[-1,1])S.cv.push(ln([x+.9*r*Math.cos(a),y+.9*r*Math.sin(a),z+k*.95*r],[x+1.15*r*Math.cos(a),y+1.15*r*Math.sin(a),z+k*1.2*r],c,.6))}}
    S.sf.push(sf(Math.PI*r*r*.9,()=>{let p;do{const v=R()*2-1,a=R()*TAU,q=Math.sqrt(1-v*v);p=[x+r*q*Math.cos(a),y+r*v,z+r*q*Math.sin(a)]}while(!ok(p));return p},fc))};
-moon=function(S,x,y){grp('moon');const c='#ffe066',r=.24,z=-.6,P=(lon,lat)=>[x-r*Math.cos(lat)*Math.cos(lon),y+r*Math.sin(lat),z+r*Math.cos(lat)*Math.sin(lon)+.0];
-   for(const lon of[-.85,-.42,0,.42,.85])S.cv.push(pc(t=>P(lon,lerp(-1.5,1.5,t)),c,24,lon?0.8:1.2));
-   S.sf.push(sf(.045,()=>P((R()*2-1)*.85,Math.asin(R()*2-1)),()=>R()<.5?c:'#fff6c8'))};
+moon=function(S,x,y){grp('moon');const c='#ffe066',r=.24,z=-.6,d0=.45*r,r2=.8*r,
+   bz=(px,py)=>z+.5*Math.sqrt(Math.max(0,r*r-px*px-py*py)),O=a=>[x+r*Math.cos(a),y+r*Math.sin(a),z],I=a=>{const px=d0+r2*Math.cos(a),py=r2*Math.sin(a);return[x+px,y+py,bz(px,py)]};
+   S.cv.push(pc(t=>O(lerp(.896,TAU-.896,t)),c,40,1.2),pc(t=>I(lerp(1.35,TAU-1.35,t)),c,36,1));
+   S.sf.push(sf(.08,()=>{let px,py;do{px=(R()*2-1)*r;py=(R()*2-1)*r}while(px*px+py*py>r*r||(px-d0)**2+py*py<r2*r2);return[x+px,y+py,bz(px,py)]},()=>R()<.5?c:'#fff6c8'))};
 birds=function(S,list){list.forEach(([x,y,s],i)=>{grp('bird'+i);const z=-.5;S.cv.push(pc(t=>{const u=t*2-1,a=Math.abs(u);return[x+u*.09*s,y+.05*s*Math.sin(Math.PI*Math.min(1,a*1.15))*(1-.35*a),z+.05*s-.11*s*a*a]},'#ffffff',16,1.6),
      ln([x,y-.004*s,z+.07*s],[x,y-.01*s,z-.03*s],'#ffffff',1))})};
 /* --- 기존 장면 고치기 --- */
