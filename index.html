@@ -394,7 +394,9 @@ function porp(S,id,x,y,z,s){const c='#e6eefa',fc=gr('#ffffff','#a9c4e8',y-.1*s,y
 function liz(S,x,y,z){const c='#c8ff7a';grp('lz');
   tube(S,t=>[x-.5+t,y+.05+.025*Math.sin(t*9),z+.05*Math.sin(t*7)],t=>t<.45?.016+.074*t/.45:.09*(1-.35*Math.pow((t-.45)/.55,2)),c,()=>R()<.3?'#ffffff':R()<.5?'#f0d060':c,{rings:4});
   ell(S,x+.55,y+.08,z,.1,.07,.075,c,c);for(const k of[-1,1]){ell(S,x+.56,y+.11,z+k*.04,.012,.012,.012,'#ffffff','#ffffff');
-    for(const tx of[-.05,.28])S.cv.push(poly([[x+tx,y+.05,z+k*.05],[x+tx+.05,y+.02,z+k*.16],[x+tx+.1,y,z+k*.2]],c,1.2))}}
+    for(const tx of[-.05,.28]){const A=[x+tx,y+.05,z+k*.05],B=[x+tx+.01,y+.07,z+k*.2],D=[x+tx+.15,y-.1,z+k*.24],
+      Q=t=>{const u=1-t;return[u*u*A[0]+2*u*t*B[0]+t*t*D[0],u*u*A[1]+2*u*t*B[1]+t*t*D[1],u*u*A[2]+2*u*t*B[2]+t*t*D[2]]};
+      tube(S,Q,t=>.042-.016*t,c,()=>R()<.3?'#f0d060':c,{rings:2});ell(S,D[0]+.025,D[1],D[2],.05,.018,.04,c,c)}}}
 
 const W3=o=>{const z=o[2]*1.75,x=o[0]-.42*z*z*Math.min(1,Math.max(0,o[1]/1.5)),d=x-.4,c=Math.cos(.62),s=Math.sin(.62);o[0]=.4+d*c-z*s;o[2]=d*s+z*c};
 function cube(S,id,x,y,z,a){M['cu'+id]=[x,y,z];grp('cu'+id);const h=a/2,c1=Math.cos(.6155),s1=Math.sin(.6155),c2=Math.SQRT1_2,
