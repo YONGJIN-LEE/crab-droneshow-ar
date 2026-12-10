@@ -536,7 +536,11 @@ const SALT={n:'염전의 소금꽃',len:13,
    o[1]=y0+(h+wv-y0)*e+.018*e*Math.sin(p[0]*3+t*1.8+k);o[2]=lerp(p[2],-.5+u*1.05,e);o[3]=.1+.9*ss(ts-.5,ts,t)+.25*Math.sin(Math.PI*ss(ts-.5,ts+.3,t))}}
 /* 직선으로 보이는 선 없애기: 파도 결선, 등대 빛줄기 테두리, 주꾸미 머리의 수평 둘레선 */
 SCENES.forEach(sc=>{const b0=sc.b;sc.b=S=>{b0(S);S.cv=S.cv.filter(c=>{if(c.g==='wave'||c.g==='beam')return false;
-  if(c.g==='o_head'){const y0=c.at(0)[1];let flat=true;for(let i=1;i<8;i++)if(Math.abs(c.at(i/8)[1]-y0)>1e-4)flat=false;return !flat}return true})}});
+  if(c.g==='o_head'){const y0=c.at(0)[1];let flat=true;for(let i=1;i<8;i++)if(Math.abs(c.at(i/8)[1]-y0)>1e-4)flat=false;return !flat}return true});
+  /* 선이 촘촘한 실선으로 보이지 않게: 선에 놓는 드론 밀도를 제한하고 남는 드론은 면으로 돌린다. 선 위의 점도 살짝 흩는다 */
+  const Lc=S.cv.reduce((q,c)=>q+c.len*c.w,0),As=S.sf.reduce((q,f)=>q+f.A,0),t=Math.min(.4,95*Lc/1e4);
+  S.cv.forEach(c=>{if(c.g==='pad')return;const at=c.at;c.at=u=>{const p=at(u);return[p[0]+(R()-.5)*.014,p[1]+(R()-.5)*.014,p[2]+(R()-.5)*.014]}});
+  if(As>0&&t<.4){const Lp=Lc*(.4/t-1);S.sf.slice().forEach(f=>S.cv.push({len:Lp*f.A/As,w:1,c:f.c,g:f.g,at:()=>f.f()}))}}});
 const sample=(S,n,share)=>{const out=S.fx.slice(0,n).map(p=>p.slice());const rem=n-out.length,ne=Math.round(rem*share),ns=rem-ne;
   const L=S.cv.reduce((s,c)=>s+c.len*c.w,0);
   const add=(p,src)=>{p.push(col(src.c,p),src.g);out.push(p)};
